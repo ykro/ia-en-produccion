@@ -182,13 +182,14 @@ jobs:
         run: pytest -v
       - name: Verificar pipeline CLI (generate, validate, fanout, eda, ab-test y SRM)
         run: |
-          python3 app/analytics_lab.py generate
+          python3 app/analytics_lab.py generate --seed 42
           python3 app/analytics_lab.py validate
           python3 app/analytics_lab.py fanout-check
           python3 app/analytics_lab.py eda-cohorts
-          python3 app/analytics_lab.py ab-test --mode clean
+          python3 app/analytics_lab.py sample-size --baseline 0.12 --mde-pp 2.0
+          python3 app/analytics_lab.py ab-test --file data/raw/ab_clean.parquet
           set +e
-          OUT=$(python3 app/analytics_lab.py ab-test --mode srm)
+          OUT=$(python3 app/analytics_lab.py ab-test --file data/raw/ab_srm.parquet)
           RC=$?
           set -e
           test "$RC" -eq 2
