@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Env secrets (siempre versionar .env.example)
+.env
+.env.local
+.env.*.local
+!.env.example
+!retos/**/.env.example
+
+# OS
+.DS_Store
