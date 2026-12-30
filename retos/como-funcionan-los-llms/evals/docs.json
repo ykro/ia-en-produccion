@@ -1,0 +1,37 @@
+[
+  {
+    "id": "doc-health",
+    "title": "Healthchecks de asistente-ia",
+    "content": "GET /health verifica Postgres con SELECT 1. Si Postgres está caído devuelve HTTP 503 con status db_unavailable en menos de 3 segundos."
+  },
+  {
+    "id": "doc-linux",
+    "title": "Linux, puertos y secrets",
+    "content": "Usa ss -ltnp para ver qué PID ocupa el puerto 8000 en Linux. Restringe .env con chmod 600 .env. Si un API key se subió a un repo público, primero debes revocar y rotar el key en el proveedor. En Pydantic usa SecretStr y hide_input_in_errors=True para no filtrar MODEL_API_KEY si falta DATABASE_URL."
+  },
+  {
+    "id": "doc-net",
+    "title": "Networking, proxies y SSE",
+    "content": "Para evitar buffering de SSE en Nginx envía el header X-Accel-Buffering: no. En httpx separa connect timeout y read timeout. Usa curl -N para probar SSE sin buffering. Serializa cada chunk de data: en JSON para proteger saltos de línea."
+  },
+  {
+    "id": "doc-docker",
+    "title": "Docker y Docker Compose",
+    "content": "En Docker Compose depends_on necesita condition: service_healthy con healthcheck pg_isready para esperar a Postgres. Corre el container con usuario non-root appuser. En builds multi-stage separa WORKDIR /build e instala /wheels/*.whl para no intentar instalar requirements.txt."
+  },
+  {
+    "id": "doc-postgres",
+    "title": "Postgres, pools e índices",
+    "content": "En endpoints async de FastAPI usa AsyncConnectionPool con statement_timeout de 3000 ms. Mide buffers y tiempo de queries con EXPLAIN (ANALYZE, BUFFERS). Para consultar ejecuciones recientes por usuario crea el índice compuesto (user_id, created_at DESC)."
+  },
+  {
+    "id": "doc-obs",
+    "title": "Observabilidad, logs JSON y pytest",
+    "content": "Arranca Uvicorn con --no-access-log para mantener logs JSON limpios. Propaga X-Request-ID en logs, response y llm_runs. El middleware mide solo tiempo hasta headers HTTP 200; registra stream_duration_ms al cerrar el generador. Valida el lote completo con jq -s -e verificando request_id."
+  },
+  {
+    "id": "doc-deploy",
+    "title": "Deploy, graceful shutdown y rollback",
+    "content": "Abre y cierra el connection pool dentro de lifespan con pool.close() al recibir SIGTERM. Fija stop_grace_period mayor a --timeout-graceful-shutdown para evitar SIGKILL. Dispara rollback si 5xx supera 2% durante 5 minutos usando APP_TAG=v1 con --no-build."
+  }
+]

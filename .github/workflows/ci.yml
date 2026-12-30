@@ -92,3 +92,33 @@ jobs:
       - name: Limpiar contenedores
         if: always()
         run: docker compose down -v
+
+  reto-llms:
+    name: Reto · Cómo funcionan los LLMs (tiktoken + evals + pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: retos/como-funcionan-los-llms
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias del harness
+        run: pip install -r requirements.txt
+      - name: Correr pytest completo
+        run: pytest -v
+      - name: Verificar CLI (tokens, kv-budget, wilson, calibrate-judge y eval)
+        run: |
+          python3 app/llm_lab.py tokens --es "Revisa la configuración de Postgres" --en "Check Postgres configuration"
+          python3 app/llm_lab.py kv-budget --tokens 16384 --concurrency 20
+          python3 app/llm_lab.py wilson --successes 40 --total 50
+          python3 app/llm_lab.py calibrate-judge --human 1,1,0,1,0 --judge 1,1,1,1,0
+          python3 app/llm_lab.py eval --dataset evals/dataset.json
+      - name: Confirmar que falsa abstención devuelve error
+        run: |
+          set +e
+          python3 app/llm_lab.py check-abstention --response "No tengo evidencia"
+          RC=$?
+          set -e
+          test "$RC" -ne 0

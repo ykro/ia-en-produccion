@@ -12,6 +12,7 @@ Aquí solo vive el material que necesitas para practicar en tu máquina y audita
 | Área | Reto práctico | Skill para tu agente |
 |---|---|---|
 | Infraestructura General | [`retos/infraestructura-general/`](retos/infraestructura-general/) | [`skills/infraestructura-general/SKILL.md`](skills/infraestructura-general/SKILL.md) |
+| Cómo funcionan los LLMs | [`retos/como-funcionan-los-llms/`](retos/como-funcionan-los-llms/) | [`skills/como-funcionan-los-llms/SKILL.md`](skills/como-funcionan-los-llms/SKILL.md) |
 
 *(Las siguientes áreas se irán sumando aquí junto con sus pruebas automáticas en CI.)*
 
