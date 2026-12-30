@@ -122,3 +122,148 @@ jobs:
           RC=$?
           set -e
           test "$RC" -ne 0
+
+  reto-apps-agentes:
+    name: Reto · Apps y Agentes con LLMs (pgvector + RBAC + evals + rollback)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: retos/ingenieria-ia-aplicada
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias Python
+        run: pip install -r requirements.txt
+      - name: Preparar .env y levantar stack con pgvector
+        run: |
+          test -f .env.example
+          cp -n .env.example .env
+          docker compose up --build -d --wait
+      - name: Verificar usuario non-root (appuser)
+        run: |
+          WHO=$(docker compose exec -T api whoami | tr -d '\r')
+          test "$WHO" = "appuser"
+      - name: Correr suite unitaria e integración contra Compose
+        run: RUN_INTEGRATION=1 pytest -v
+      - name: Correr evals de regresión (v1 y v2) y rollback PROMPT_VERSION
+        run: |
+          python3 app/run_evals.py --base-url http://127.0.0.1:8000 --prompt-version v1
+          python3 app/run_evals.py --base-url http://127.0.0.1:8000 --prompt-version v2
+          PROMPT_VERSION=v2 docker compose up -d --no-build --force-recreate --wait api
+          curl -sf http://127.0.0.1:8000/health | grep -q '"prompt_version":"v2"'
+          PROMPT_VERSION=v1 docker compose up -d --no-build --force-recreate --wait api
+          curl -sf http://127.0.0.1:8000/health | grep -q '"prompt_version":"v1"'
+      - name: Validar trazas JSON en logs
+        run: |
+          docker compose logs --no-log-prefix api \
+            | grep '^{' \
+            | tail -n 10 \
+            | jq -s -e 'length > 0 and all(has("timestamp") and has("level") and has("request_id"))'
+      - name: Limpiar contenedores
+        if: always()
+        run: docker compose down -v
+
+  reto-datos:
+    name: Reto · Datos y Analítica (DuckDB + Polars + SRM + pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: retos/data-science-aplicado
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+      - name: Correr pytest completo
+        run: pytest -v
+      - name: Verificar pipeline CLI (generate, validate, fanout, eda, ab-test y SRM)
+        run: |
+          python3 app/analytics_lab.py generate
+          python3 app/analytics_lab.py validate
+          python3 app/analytics_lab.py fanout-check
+          python3 app/analytics_lab.py eda-cohorts
+          python3 app/analytics_lab.py ab-test --mode clean
+          set +e
+          OUT=$(python3 app/analytics_lab.py ab-test --mode srm)
+          RC=$?
+          set -e
+          test "$RC" -eq 2
+          echo "$OUT" | grep -q '"INVALID_SRM"'
+
+  reto-ml:
+    name: Reto · Machine Learning Básico (split temporal + calibración + pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: retos/ml-basico
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+      - name: Correr pytest completo
+        run: pytest -v
+      - name: Verificar CLI (train-eval, leakage-demo y ml-vs-llm)
+        run: |
+          python3 app/ml_lab.py train-eval
+          python3 app/ml_lab.py leakage-demo
+          python3 app/ml_lab.py ml-vs-llm
+
+  reto-serving:
+    name: Reto · Serving y Escala de Modelos (FastAPI async + TCP + pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: retos/infraestructura-ia-basica
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+      - name: Correr pytest completo
+        run: pytest -v
+      - name: Verificar CLI (load-test, 429, vram-budget FP16/INT4 y economics)
+        run: |
+          python3 app/serving_lab.py load-test --requests 16 --concurrency 8 --max-gateway-concurrency 4 --max-queue-waiters 2
+          python3 app/serving_lab.py load-test --requests 12 --concurrency 4 --rate-limit-per-min 2
+          python3 app/serving_lab.py vram-budget --params-b 8 --precision fp16 --seq-len 8192 --concurrency 8
+          python3 app/serving_lab.py vram-budget --params-b 8 --precision int4 --seq-len 8192 --concurrency 8
+          python3 app/serving_lab.py economics --monthly-requests 5000000 --gpu-hourly-usd 1.50 --gpu-replicas 2 --replica-output-tok-s 300 --peak-factor 2.5 --monthly-ops-usd 1500
+
+  reto-producto:
+    name: Reto · Producto de IA (ROI + RFC + RBAC + Piloto + pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: retos/producto-para-fde
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+      - name: Correr pytest completo
+        run: pytest -v
+      - name: Verificar auditorías CLI (roi-check, rfc-lint, rbac-audit y pilot-eval)
+        run: |
+          python3 app/product_lab.py roi-check --monthly-tickets 12000 --human-cost 4.50 --automation-rate 0.55 --error-rate 0.02 --cost-per-error 90
+          python3 app/product_lab.py rfc-lint --file docs/rfc_asistente_soporte.md
+          set +e
+          RBAC_OUT=$(python3 app/product_lab.py rbac-audit --file data/client_permissions.json)
+          RBAC_RC=$?
+          PILOT_OUT=$(python3 app/product_lab.py pilot-eval --file data/pilot_logs.json --profile data/profiles/soporte_latam.json)
+          PILOT_RC=$?
+          set -e
+          test "$RBAC_RC" -eq 2
+          echo "$RBAC_OUT" | grep -q '"DOC-HR-LEAK"'
+          test "$PILOT_RC" -eq 2
+          echo "$PILOT_OUT" | grep -q '"PAUSE_PREVENTIVE_CRITICAL_ERRORS"'

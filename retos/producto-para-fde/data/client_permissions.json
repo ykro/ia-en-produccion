@@ -1,0 +1,39 @@
+{
+  "users": [
+    {
+      "user_id": "u-soporte-latam",
+      "department": "soporte",
+      "region": "latam",
+      "groups": ["all_employees", "soporte_latam"]
+    },
+    {
+      "user_id": "u-finanzas-us",
+      "department": "finanzas",
+      "region": "us",
+      "groups": ["all_employees", "finanzas_us"]
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "DOC-SOP-01",
+      "department": "soporte",
+      "region": "latam",
+      "sensitivity": "internal",
+      "acl_groups": ["soporte_latam"]
+    },
+    {
+      "doc_id": "DOC-FIN-99",
+      "department": "finanzas",
+      "region": "us",
+      "sensitivity": "confidential",
+      "acl_groups": ["finanzas_us"]
+    },
+    {
+      "doc_id": "DOC-HR-LEAK",
+      "department": "rrhh",
+      "region": "global",
+      "sensitivity": "confidential",
+      "acl_groups": ["all_employees"]
+    }
+  ]
+}

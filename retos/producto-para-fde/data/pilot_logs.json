@@ -1,0 +1,12 @@
+[
+  {"ticket_id": "P-001", "date": "2025-05-05", "agent_id": "ag-01", "resolved_useful": true, "critical_error": false, "human_corrected": false, "escalated": false, "latency_ms": 820, "cost_usd": 0.028},
+  {"ticket_id": "P-002", "date": "2025-05-05", "agent_id": "ag-02", "resolved_useful": true, "critical_error": false, "human_corrected": false, "escalated": false, "latency_ms": 910, "cost_usd": 0.031},
+  {"ticket_id": "P-003", "date": "2025-05-06", "agent_id": "ag-03", "resolved_useful": false, "critical_error": false, "human_corrected": true, "escalated": true, "latency_ms": 1450, "cost_usd": 0.035, "correction_note": "Faltó indicar el plazo de 15 días para devoluciones enterprise"},
+  {"ticket_id": "P-004", "date": "2025-05-06", "agent_id": "ag-04", "resolved_useful": true, "critical_error": false, "human_corrected": false, "escalated": false, "latency_ms": 760, "cost_usd": 0.025},
+  {"ticket_id": "P-005", "date": "2025-05-07", "agent_id": "ag-05", "resolved_useful": true, "critical_error": false, "human_corrected": false, "escalated": false, "latency_ms": 1120, "cost_usd": 0.029},
+  {"ticket_id": "P-006", "date": "2025-05-07", "agent_id": "ag-06", "resolved_useful": false, "critical_error": true, "human_corrected": true, "escalated": true, "latency_ms": 1680, "cost_usd": 0.041, "correction_note": "Citó una política antigua ya reemplazada"},
+  {"ticket_id": "P-007", "date": "2025-05-08", "agent_id": "ag-07", "resolved_useful": true, "critical_error": false, "human_corrected": false, "escalated": false, "latency_ms": 940, "cost_usd": 0.027},
+  {"ticket_id": "P-008", "date": "2025-05-08", "agent_id": "ag-08", "resolved_useful": true, "critical_error": false, "human_corrected": false, "escalated": false, "latency_ms": 880, "cost_usd": 0.030},
+  {"ticket_id": "P-009", "date": "2025-05-09", "agent_id": "ag-09", "resolved_useful": true, "critical_error": false, "human_corrected": false, "escalated": false, "latency_ms": 1030, "cost_usd": 0.026},
+  {"ticket_id": "P-010", "date": "2025-05-09", "agent_id": "ag-10", "resolved_useful": false, "critical_error": false, "human_corrected": true, "escalated": true, "latency_ms": 1310, "cost_usd": 0.032, "correction_note": "Debió abstenerse ante solicitud de reembolso mayor a $50"}
+]

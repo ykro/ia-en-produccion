@@ -1,0 +1,10 @@
+{
+  "client_id": "fintech-us",
+  "min_resolution_rate": 0.75,
+  "max_critical_error_rate": 0.01,
+  "max_p95_latency_ms": 1500.0,
+  "min_sample_size": 100,
+  "min_adoption_rate": 0.50,
+  "eligible_agents": 20,
+  "max_consecutive_latency_breach_days": 2
+}

@@ -1,0 +1,10 @@
+{
+  "client_id": "soporte-latam",
+  "min_resolution_rate": 0.65,
+  "max_critical_error_rate": 0.03,
+  "max_p95_latency_ms": 2500.0,
+  "min_sample_size": 100,
+  "min_adoption_rate": 0.40,
+  "eligible_agents": 15,
+  "max_consecutive_latency_breach_days": 3
+}
