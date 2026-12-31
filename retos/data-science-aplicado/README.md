@@ -1,4 +1,4 @@
-# Reto práctico · Datos y Analítica
+# Reto práctico · Data Pipelines y Experimentos
 
 Pipeline reproducible en local con **DuckDB**, **Polars** y **Parquet** (sin uso de nube ni notebooks sueltos): valida contratos de datos con cuarentena explícita, detecta inflación por **fan-out** en joins SQL, expone la **paradoja de Simpson** por cohortes y audita un **A/B test** con chequeo previo de **Sample Ratio Mismatch (SRM)**.
 

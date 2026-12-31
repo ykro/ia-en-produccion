@@ -312,7 +312,7 @@ def main() -> int:
     default_dir = Path(os.getenv("DATA_DIR", str(ROOT_DIR / "data")))
     default_seed = int(os.getenv("DATA_SEED", "42"))
 
-    parser = argparse.ArgumentParser(description="Laboratorio local de Datos y Analítica")
+    parser = argparse.ArgumentParser(description="Laboratorio local de Data Pipelines y Experimentos")
     parser.add_argument("--data-dir", type=Path, default=default_dir)
     sub = parser.add_subparsers(dest="cmd", required=True)
 

@@ -12,7 +12,7 @@ Antes de ejecutar comandos, identifica el directorio exacto del proyecto, el ent
 
 Este skill funciona en dos modos.
 
-- **Modo 1 (Reto de Datos y Analítica).** Verifica el contrato exacto en `retos/data-science-aplicado/` (`app/generate_data.py`, `app/contracts.py`, `app/analytics_lab.py`, `tests/test_pipeline.py`).
+- **Modo 1 (Reto de Data Pipelines y Experimentos).** Verifica el contrato exacto en `retos/data-science-aplicado/` (`app/generate_data.py`, `app/contracts.py`, `app/analytics_lab.py`, `tests/test_pipeline.py`).
 - **Modo 2 (Cualquier otro análisis o experimento).** Localiza las consultas SQL, validaciones de entrada, scripts de transformación y pruebas estadísticas para comprobar garantías equivalentes.
 
 ## 1. Contratos de datos, tipos, `NaN` y cuarentena sin pérdida silenciosa
