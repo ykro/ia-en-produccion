@@ -7,6 +7,7 @@ Laboratorio y harness de evaluación en Python para `asistente-ia`, ejecutable e
 Necesitas Python 3.12+ en tu máquina. La primera vez que corres `tiktoken`, descarga y cachea en local el archivo BPE `o200k_base`.
 
 ```bash
+cd retos/como-funcionan-los-llms
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt

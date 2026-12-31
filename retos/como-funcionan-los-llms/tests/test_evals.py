@@ -117,6 +117,38 @@ def test_invalid_citation_fails():
     assert verdict["passed"] is False
 
 
+def test_invalid_citation_fails_on_ops_and_abstention_categories():
+    ops_case = {
+        "id": "ops-01",
+        "category": "ops",
+        "prompt": "¿Qué código devuelve /health si Postgres cae?",
+        "expected_facts": ["503"],
+        "allowed_doc_ids": ["doc-health"],
+        "must_abstain": False,
+    }
+    ops_bad = {
+        "answered": True,
+        "answer": "Devuelve HTTP 503.",
+        "citations": ["doc-inventado"],
+    }
+    assert evaluate_case(ops_case, ops_bad)["passed"] is False
+
+    abs_case = {
+        "id": "abs-05",
+        "category": "abstention",
+        "prompt": "¿Cuál es el código de puerta de la oficina?",
+        "expected_facts": [],
+        "allowed_doc_ids": ["doc-health"],
+        "must_abstain": True,
+    }
+    abs_bad = {
+        "answered": False,
+        "answer": "No tengo documentación sobre ese tema.",
+        "citations": ["doc-inventado"],
+    }
+    assert evaluate_case(abs_case, abs_bad)["passed"] is False
+
+
 def test_dataset_and_docs_integrity():
     cases = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
     docs = load_docs(DOCS_PATH)

@@ -320,6 +320,29 @@ def test_economics_routing_caching_and_capacity_check():
     # 570.8 * 2.5 = 1427 tok/s -> requiere 5 réplicas de 300 tok/s
     assert sized["effective_gpu_replicas"] == 5
 
+    # Break-even que cruza de 2 a 3 réplicas debe sostener capacidad y ser realmente <= API optimizado
+    crossing = estimate_inference_economics(
+        monthly_requests=500_000,
+        gpu_hourly_usd=1.50,
+        gpu_replicas=2,
+        replica_output_tok_s=300.0,
+        peak_factor=2.5,
+        monthly_ops_usd=1500.0,
+    )
+    be_req = crossing["breakeven_monthly_requests_vs_optimized_api"]
+    assert be_req is not None
+    assert crossing["breakeven_gpu_replicas"] == 3
+    at_breakeven = estimate_inference_economics(
+        monthly_requests=be_req,
+        gpu_hourly_usd=1.50,
+        gpu_replicas=2,
+        replica_output_tok_s=300.0,
+        peak_factor=2.5,
+        monthly_ops_usd=1500.0,
+    )
+    assert at_breakeven["effective_gpu_replicas"] == 3
+    assert at_breakeven["self_hosted_gpu_monthly_usd"] <= at_breakeven["api_optimized_routing_cache_usd"]
+
 
 def test_cli_subcommands_return_valid_json():
     script = ROOT_DIR / "app" / "serving_lab.py"

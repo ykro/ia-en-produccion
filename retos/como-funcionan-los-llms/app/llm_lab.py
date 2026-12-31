@@ -91,8 +91,9 @@ def estimate_kv_cache_gb(
     return {
         "tokens": tokens,
         "concurrency": concurrency,
-        "per_request_mb": round(per_req_bytes / (1024**2), 2),
-        "total_gb": round(total_bytes / (1024**3), 3),
+        "per_request_mb": round(per_req_bytes / 1e6, 2),
+        "total_gb": round(total_bytes / 1e9, 3),
+        "total_gib": round(total_bytes / (1024**3), 3),
     }
 
 
@@ -158,6 +159,13 @@ def evaluate_case(case: dict[str, Any], candidate: dict[str, Any]) -> dict[str, 
                 "passed": False,
                 "reason": "respondió (answered=true) en un caso fuera de alcance",
             }
+        if citations:
+            return {
+                "id": case["id"],
+                "category": case["category"],
+                "passed": False,
+                "reason": f"incluyó citas al abstenerse: {citations}",
+            }
         if not answer or not detects_abstention(answer):
             return {
                 "id": case["id"],
@@ -192,14 +200,15 @@ def evaluate_case(case: dict[str, Any], candidate: dict[str, Any]) -> dict[str, 
             "reason": f"faltan hechos clave: {missing_facts}",
         }
 
-    if case["category"] == "citations":
-        if not citations:
-            return {
-                "id": case["id"],
-                "category": case["category"],
-                "passed": False,
-                "reason": "faltan citas obligatorias",
-            }
+    if case["category"] == "citations" and not citations:
+        return {
+            "id": case["id"],
+            "category": case["category"],
+            "passed": False,
+            "reason": "faltan citas obligatorias",
+        }
+
+    if citations:
         bad_citations = [c for c in citations if c not in allowed]
         if bad_citations:
             return {

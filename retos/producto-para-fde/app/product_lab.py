@@ -512,7 +512,7 @@ def evaluate_pilot_telemetry(
                 {
                     "ticket_id": tid,
                     "critical_error": is_critical,
-                    "correction_note": note,
+                    "correction_note": "[REDACTADO POR PII DETECTADA]" if pii_found else note,
                     "pii_detected": pii_found,
                     "status": status,
                 }

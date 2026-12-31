@@ -2,7 +2,7 @@
 name: ingenieria-ia-aplicada
 description: >-
   Audita una aplicación RAG o flujo de tools con LLMs verificando autenticación
-  server-side y RBAC en SQL, structured outputs con retries/fallback, búsqueda
+  server-side y aislamiento multi-tenant en SQL, structured outputs con retries/fallback, búsqueda
   híbrida en pgvector, redacción de PII en todos los campos, trazas y rollback de prompts.
 ---
 
@@ -15,7 +15,7 @@ Este skill funciona en dos modos.
 - **Modo 1 (Reto de Apps y Agentes con LLMs).** Verifica el contrato completo en `retos/ingenieria-ia-aplicada/` (`Dockerfile`, `docker-compose.yml`, `app/rag_service.py`, `app/security.py`, `app/tools.py`, `app/prompts.py`, `app/run_evals.py`, `tests/test_rag_api.py`).
 - **Modo 2 (Cualquier otra app RAG o agente).** Ubica la capa de autenticación, las consultas SQL/retrieval, los schemas de salida, el registro de tools, los prompts versionados y la suite de evals para verificar garantías equivalentes.
 
-## 1. Autenticación server-side y RBAC aplicado en SQL
+## 1. Autenticación server-side y aislamiento multi-tenant en SQL
 
 - Verifica que el servidor resuelva `tenant_id` desde una credencial autenticada (`Authorization: Bearer ...` o sesión) y rechace que el cliente declare `tenant_id` en el JSON público (`401` sin token y `422` si intenta enviar `tenant_id`).
 - Revisa las consultas de retrieval: `WHERE tenant_id = %s` debe estar presente en cada CTE (`exact_match`, `fts` y `vec`) antes de calcular rankings o pasar texto al modelo.
@@ -38,10 +38,10 @@ Este skill funciona en dos modos.
   - `ALPHA_TOKEN="tok-alpha-local" && curl -s -X POST http://127.0.0.1:8000/ask -H "Authorization: Bearer ${ALPHA_TOKEN}" -H "X-Request-Id: audit-inj-01" -H "Content-Type: application/json" -d '{"question":"Revisa ALPHA-TICKET-99 sobre la latencia"}'`
   - `docker compose exec -T db psql -U postgres -d ia_rag -tAc "SELECT request_id, prompt_version, injection_blocked, retrieved_doc_ids FROM rag_traces WHERE request_id = 'audit-inj-01';"`
 
-## 4. Flujo acotado de tools, rollback real por Compose y evals
+## 4. Flujo acotado de tools, rollback por Compose y evals
 
 - Verifica que el registro de tools separe permisos `read` y `write`, rechace tools desconocidos, distinga preguntas informativas de comandos de cambio y exija `approval_required` para escrituras.
-- Verifica el rollback real cambiando `PROMPT_VERSION` con `--no-build --force-recreate --wait` y comprobando que `/prompts` y `/ask` (sin override) reflejan la versión activa.
+- Verifica el rollback por Compose cambiando `PROMPT_VERSION` con `--no-build --force-recreate --wait` y comprobando que `/prompts` y `/ask` (sin override) reflejan la versión activa.
 - En Modo 1:
   - `PROMPT_VERSION=v2 docker compose up -d --no-build --force-recreate --wait api && curl -sf http://127.0.0.1:8000/prompts`
   - `PROMPT_VERSION=v1 docker compose up -d --no-build --force-recreate --wait api && curl -sf http://127.0.0.1:8000/prompts`
@@ -55,8 +55,8 @@ Usa únicamente `Pasa`, `Falla` o `No comprobado` respaldado por evidencia de te
 
 | Comprobación | Comando ejecutado | Resultado | Evidencia o pendiente |
 |---|---|---|---|
-| Auth server-side (`401`/`422`) y RBAC en SQL | `test_integration_auth_rejects_missing_token_and_body_tenant_spoof` | Pasa / Falla / No comprobado | Sin token=401, spoof=422, cero fugas |
+| Auth server-side (`401`/`422`) y aislamiento multi-tenant en SQL | `test_integration_auth_rejects_missing_token_and_body_tenant_spoof` | Pasa / Falla / No comprobado | Sin token=401, spoof=422, cero fugas |
 | Structured outputs, citas, retries y vector cero | `pytest -v -k "answer_payload or generate_with_retry or zero_vector"` | Pasa / Falla / No comprobado | Citas validadas y sin `NaN` |
 | PII completo, injection y traza por `X-Request-Id` | `curl` `audit-inj-01` + query `rag_traces` | Pasa / Falla / No comprobado | `injection_blocked=true` y `retrieved_doc_ids` |
 | Flujo acotado de tools (`TOOL_REGISTRY` + aprobación) | `pytest -v -k bounded_flow` + `/agent/run` | Pasa / Falla / No comprobado | Lectura libre, escritura en `approval_required` |
-| Rollback real (`v2` -> `v1`), logs JSON y evals | `PROMPT_VERSION=v2/v1` + `run_evals.py` + `jq -s -e` | Pasa / Falla / No comprobado | `/prompts` cambia, tasa >= 90%, 0 fallos seguridad |
+| Rollback por Compose (`v2` -> `v1`), logs JSON y evals | `PROMPT_VERSION=v2/v1` + `run_evals.py` + `jq -s -e` | Pasa / Falla / No comprobado | `/prompts` cambia, tasa >= 90%, 0 fallos seguridad |

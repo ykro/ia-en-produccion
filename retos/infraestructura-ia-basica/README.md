@@ -33,7 +33,12 @@ python3 app/serving_lab.py economics --monthly-requests 500000 --gpu-hourly-usd 
 
 ## 3. Opcional · levantar el gateway en vivo con Uvicorn
 
+Abre el servidor en una terminal y corre el load test en una segunda terminal con el mismo entorno virtual activado (`source .venv/bin/activate`):
+
 ```bash
+# Terminal 1
 uvicorn app.gateway:app --host 127.0.0.1 --port 8000
+
+# Terminal 2 (con .venv activo en retos/infraestructura-ia-basica)
 python3 app/serving_lab.py load-test --base-url http://127.0.0.1:8000 --requests 16 --concurrency 8
 ```

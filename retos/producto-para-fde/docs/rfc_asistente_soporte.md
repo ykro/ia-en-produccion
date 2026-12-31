@@ -18,11 +18,12 @@ Hoy el equipo de soporte atiende 12,000 tickets al mes con un tiempo medio de re
 - Toda corrección humana pasa por revisión de PII y aprobación del equipo antes de promoverse al golden dataset semanal.
 
 ## Criterios de cancelación
-El piloto con 15 agentes durante 4 semanas se pausa de forma preventiva si aparecen errores críticos por encima del umbral durante el piloto, y se cancela o revierte formalmente al alcanzar 100 tickets evaluados si ocurre cualquiera de estas condiciones:
-- Tasa de error crítico superior al 3.0%.
-- Tasa de resolución útil inferior al 65% frente al baseline actual.
-- Latencia p95 superior a 2,500 ms sostenida por 3 días hábiles consecutivos.
-- Adopción semanal de los agentes piloto menor al 40%.
+El piloto con 15 agentes durante 4 semanas se gobierna con dos niveles de decisión al alcanzar 100 tickets evaluados:
+- **Cancelación o rollback formal (`CANCEL_CRITICAL_ERRORS`, con pausa preventiva antes de 100 tickets):** si la tasa de error crítico supera el 3.0%.
+- **Pausa para iterar sin escalar (`HOLD_ITERATE`):** si ocurre cualquiera de estas brechas operativas:
+  - Tasa de resolución útil inferior al 65% frente al baseline actual.
+  - Latencia p95 superior a 2,500 ms sostenida por 3 días hábiles consecutivos.
+  - Adopción semanal de los agentes piloto menor al 40%.
 
 ## Dueño operativo y handover
 - Dueño tras el piloto. Equipo de Operaciones de Soporte (on-call rotativo L1/L2).

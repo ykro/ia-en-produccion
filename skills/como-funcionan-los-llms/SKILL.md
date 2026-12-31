@@ -33,7 +33,7 @@ Este skill funciona en dos modos.
 
 ## 3. Checks deterministas, LLM judge e incertidumbre Wilson 95%
 
-- Confirma que los checks verificables por código (JSON válido, citas dentro de `allowed_doc_ids`, abstención obligatoria y falsas abstenciones) se ejecuten en Python antes de invocar un LLM judge.
+- Confirma que los checks verificables por código (JSON válido, citas dentro de `allowed_doc_ids` en todas las categorías, lista de citas vacía al abstenerse, abstención obligatoria y falsas abstenciones) se ejecuten en Python antes de invocar un LLM judge.
 - Si el proyecto usa LLM as a judge, comprueba rúbrica binaria (`PASS`/`FAIL`), mitigación de orden en comparaciones A/B y calibración (`precision`, `recall`, `false_passes`) contra etiquetas humanas.
 - Comprueba que el reporte de evals incluya tamaño de muestra `N` e intervalo de confianza al 95% (Wilson o binomial exacto) y alerta explícitamente si alguien justifica un cambio de modelo con una diferencia menor al margen de error.
 - En Modo 1, ejecuta el harness y la suite `pytest`:

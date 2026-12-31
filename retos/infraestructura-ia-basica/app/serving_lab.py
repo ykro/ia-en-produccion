@@ -145,13 +145,37 @@ def estimate_inference_economics(
 
     self_hosted_monthly = gpu_hourly_usd * 730.0 * effective_replicas + monthly_ops_usd
     cost_per_req_opt = api_optimized / monthly_requests
-    breakeven_requests = math.ceil(self_hosted_monthly / max(cost_per_req_opt, 1e-12))
+
+    breakeven_requests: int | None
+    breakeven_replicas: int | None = None
+    if replica_output_tok_s is None:
+        breakeven_requests = math.ceil(self_hosted_monthly / max(cost_per_req_opt, 1e-12))
+        breakeven_replicas = effective_replicas
+    else:
+        cap_per_replica = (replica_output_tok_s * 730.0 * 3600.0) / (avg_output_tokens * peak_factor)
+        marginal_gpu_per_req = (gpu_hourly_usd * 730.0) / max(cap_per_replica, 1e-12)
+        breakeven_requests = None
+        max_replicas_to_scan = gpu_replicas if marginal_gpu_per_req >= cost_per_req_opt else gpu_replicas + 200
+        for r in range(gpu_replicas, max_replicas_to_scan + 1):
+            cost_r = gpu_hourly_usd * 730.0 * r + monthly_ops_usd
+            max_req_r = math.floor(r * cap_per_replica)
+            min_req_r = 1 if r == gpu_replicas else math.floor((r - 1) * cap_per_replica) + 1
+            candidate = max(math.ceil(cost_r / max(cost_per_req_opt, 1e-12)), min_req_r)
+            if candidate <= max_req_r:
+                breakeven_requests = candidate
+                breakeven_replicas = r
+                break
 
     cheapest_by_cost = "self-hosting" if self_hosted_monthly < api_optimized else "api-optimized"
     capacity_note = (
         f"Capacidad ajustada a {effective_replicas} réplicas para cubrir pico de {round(required_peak_output_tok_s, 1)} tok/s."
+        + (
+            f" El punto de equilibrio con capacidad pico requiere {breakeven_replicas} réplicas."
+            if breakeven_requests is not None and breakeven_replicas is not None
+            else " Con estos precios de GPU y throughput, el API optimizado sigue siendo más barato a cualquier volumen."
+        )
         if replica_output_tok_s is not None
-        else "Comparación solo por costo de cómputo. Antes de migrar a self-hosting, pasa --replica-output-tok-s, --peak-factor y --monthly-ops-usd para validar que las réplicas sostengan el pico."
+        else "Comparación con capacidad fija (sin límite de tok/s por réplica). Antes de migrar a self-hosting, pasa --replica-output-tok-s, --peak-factor y --monthly-ops-usd para validar que las réplicas sostengan el pico."
     )
 
     return {
@@ -164,6 +188,7 @@ def estimate_inference_economics(
         "optimization_savings_pct": round(((api_all_large - api_optimized) / api_all_large) * 100, 1),
         "self_hosted_gpu_monthly_usd": round(self_hosted_monthly, 2),
         "breakeven_monthly_requests_vs_optimized_api": breakeven_requests,
+        "breakeven_gpu_replicas": breakeven_replicas,
         "cheapest_by_cost": cheapest_by_cost,
         "capacity_note": capacity_note,
     }

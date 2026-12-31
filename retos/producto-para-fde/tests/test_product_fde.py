@@ -293,13 +293,17 @@ def test_pilot_eval_rejects_corrupt_data_and_checks_all_rfc_gates(tmp_path: Path
     with pytest.raises(ValueError):
         load_client_profile(bool_prof)
 
-    # PII en correction_note queda marcada como blocked_pii_detected
+    # PII en correction_note queda marcada como blocked_pii_detected y redactada del JSON final
     pii_rows = _make_healthy_rows(100, crit_count=1, resolved_count=85)
     pii_rows[0]["correction_note"] = "Contactar a ana.perez@cliente.com para reembolso"
     pii_path = tmp_path / "pii.json"
     pii_path.write_text(json.dumps(pii_rows), encoding="utf-8")
     pii_res = evaluate_pilot_telemetry(pii_path, min_sample_size=100, eligible_agents=15)
     assert "H-000" in pii_res["pii_flagged_feedback_tickets"]
+    assert "ana.perez@cliente.com" not in json.dumps(pii_res)
+    blocked_item = next(c for c in pii_res["feedback_loop_candidates"] if c["ticket_id"] == "H-000")
+    assert blocked_item["status"] == "blocked_pii_detected"
+    assert blocked_item["correction_note"] == "[REDACTADO POR PII DETECTADA]"
 
     # Misma telemetría sana evaluada con 2 perfiles JSON de cliente distintos (sin forks de código)
     healthy_path = tmp_path / "healthy_pilot.json"

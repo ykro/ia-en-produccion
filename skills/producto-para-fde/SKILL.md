@@ -36,7 +36,7 @@ Este skill funciona en dos modos.
 
 ## 4. Evaluación del piloto, control de PII en feedback loop y runbook de handover
 
-- Verifica que el piloto rechace IDs duplicados o tipos corruptos, reporte Wilson 95%, distinga pausa preventiva (`PAUSE_PREVENTIVE_CRITICAL_ERRORS`) de cancelación formal (`CANCEL_CRITICAL_ERRORS`), evalúe días consecutivos de latencia p95 y adopción semanal, y revise PII y completitud en las notas de `feedback_loop_candidates` (separando pendientes de revisión de casos aprobados).
+- Verifica que el piloto rechace IDs duplicados o tipos corruptos, reporte Wilson 95%, aplique la política en dos niveles del RFC (pausa preventiva `PAUSE_PREVENTIVE_CRITICAL_ERRORS` o cancelación `CANCEL_CRITICAL_ERRORS` por errores críticos, frente a `HOLD_ITERATE` por brechas operativas de resolución, latencia p95 consecutiva o adopción semanal), y detecte y redacte PII en las notas de `feedback_loop_candidates` antes de serializar el JSON (separando pendientes de revisión de casos aprobados).
 - Verifica que el runbook defina dueño operativo, rollback P1 con `AI_ASSISTANT_ENABLED=false` (retornando a la cola humana) y cadencia semanal de revisión.
 - En Modo 1, ejecuta:
   - `python3 app/product_lab.py pilot-eval --file data/pilot_logs.json --profile data/profiles/soporte_latam.json` (debe devolver `rc == 2` y `PAUSE_PREVENTIVE_CRITICAL_ERRORS`)

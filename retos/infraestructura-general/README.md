@@ -7,6 +7,7 @@ Servicio local en FastAPI, Postgres y Docker Compose (sin uso de nube) para el √
 Necesitas Docker (Desktop o Engine) y Python 3.12+ en tu m√°quina para correr `pytest`.
 
 ```bash
+cd retos/infraestructura-general
 cp -n .env.example .env
 python3 -m venv .venv
 source .venv/bin/activate
